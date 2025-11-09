@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloud Clipboard</title>
+  <style>
+    :root {
+  /* Primitive Color Tokens */
+  --color-white: rgba(255, 255, 255, 1);
+  --color-black: rgba(0, 0, 0, 1);
+  --color-cream-50: rgba(252, 252, 249, 1);
+  --color-cream-100: rgba(255, 255, 253, 1);
+  --color-gray-200: rgba(245, 245, 245, 1);
+  --color-gray-300: rgba(167, 169, 169, 1);
+  --color-gray-400: rgba(119, 124, 124, 1);
+  --color-slate-500: rgba(98, 108, 113, 1);
+  --color-brown-600: rgba(94, 82, 64, 1);
+  --color-charcoal-700: rgba(31, 33, 33, 1);
+  --color-charcoal-800: rgba(38, 40, 40, 1);
+  --color-slate-900: rgba(19, 52, 59, 1);
+  --color-teal-300: rgba(50, 184, 198, 1);
+  --color-teal-400: rgba(45, 166, 178, 1);
+  --color-teal-500: rgba(33, 128, 141, 1);
+  --color-teal-600: rgba(29, 116, 128, 1);
+  --color-teal-700: rgba(26, 104, 115, 1);
+  --color-teal-800: rgba(41, 150, 161, 1);
+  --color-red-400: rgba(255, 84, 89, 1);
+  --color-red-500: rgba(192, 21, 47, 1);
+  --color-orange-400: rgba(230, 129, 97, 1);
+  --color-orange-500: rgba(168, 75, 47, 1);
+
+  /* RGB versions for opacity control */
+  --color-brown-600-rgb: 94, 82, 64;
+  --color-teal-500-rgb: 33, 128, 141;
+  --color-slate-900-rgb: 19, 52, 59;
+  --color-slate-500-rgb: 98, 108, 113;
+  --color-red-500-rgb: 192, 21, 47;
+  --color-red-400-rgb: 255, 84, 89;
+  --color-orange-500-rgb: 168, 75, 47;
+  --color-orange-400-rgb: 230, 129, 97;
+
+  /* Background color tokens (Light Mode) */
+  --color-bg-1: rgba(59, 130, 246, 0.08);
+  --color-bg-2: rgba(245, 158, 11, 0.08);
+  --color-bg-3: rgba(34, 197, 94, 0.08);
+  --color-bg-4: rgba(239, 68, 68, 0.08);
+  --color-bg-5: rgba(147, 51, 234, 0.08);
+  --color-bg-6: rgba(249, 115, 22, 0.08);
+  --color-bg-7: rgba(236, 72, 153, 0.08);
+  --color-bg-8: rgba(6, 182, 212, 0.08);
+
+  /* Semantic Color Tokens (Light Mode) */
+  --color-background: var(--color-cream-50);
+  --color-surface: var(--color-cream-100);
+  --color-text: var(--color-slate-900);
+  --color-text-secondary: var(--color-slate-500);
+  --color-primary: var(--color-teal-500);
+  --color-primary-hover: var(--color-teal-600);
+  --color-primary-active: var(--color-teal-700);
+  --color-secondary: rgba(var(--color-brown-600-rgb), 0.12);
+  --color-secondary-hover: rgba(var(--color-brown-600-rgb), 0.2);
+  --color-secondary-active: rgba(var(--color-brown-600-rgb), 0.25);
+  --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+  --color-btn-primary-text: var(--color-cream-50);
+  --color-card-border: rgba(var(--color-brown-600-rgb), 0.12);
+  --color-card-border-inner: rgba(var(--color-brown-600-rgb), 0.12);
+  --color-error: var(--color-red-500);
+  --color-success: var(--color-teal-500);
+  --color-warning: var(--color-orange-500);
+  --color-info: var(--color-slate-500);
+  --color-focus-ring: rgba(var(--color-teal-500-rgb), 0.4);
+  --color-select-caret: rgba(var(--color-slate-900-rgb), 0.8);
+
+  --focus-ring: 0 0 0 3px var(--color-focus-ring);
+  --focus-outline: 2px solid var(--color-primary);
+  --status-bg-opacity: 0.15;
+  --status-border-opacity: 0.25;
+
+  --color-success-rgb: 33, 128, 141;
+  --color-error-rgb: 192, 21, 47;
+  --color-warning-rgb: 168, 75, 47;
+  --color-info-rgb: 98, 108, 113;
+
+  /* Typography */
+  --font-family-base: "FKGroteskNeue", "Geist", "Inter", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-family-mono: "Berkeley Mono", ui-monospace, SFMono-Regular, Menlo,
+    Monaco, Consolas, monospace;
+  --font-size-xs: 11px;
+  --font-size-sm: 12px;
+  --font-size-base: 14px;
+  --font-size-md: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 18px;
+  --font-size-2xl: 20px;
+  --font-size-3xl: 24px;
+  --font-size-4xl: 30px;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 550;
+  --font-weight-bold: 600;
+  --line-height-tight: 1.2;
+  --line-height-normal: 1.5;
+  --letter-spacing-tight: -0.01em;
+
+  /* Spacing */
+  --space-0: 0;
+  --space-1: 1px;
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+
+  /* Border Radius */
+  --radius-sm: 6px;
+  --radius-base: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.02);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.04),
+    0 2px 4px -1px rgba(0, 0, 0, 0.02);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.04),
+    0 4px 6px -2px rgba(0, 0, 0, 0.02);
+  --shadow-inset-sm: inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.03);
+
+  /* Animation */
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Layout */
+  --container-sm: 640px;
+  --container-md: 768px;
+  --container-lg: 1024px;
+  --container-xl: 1280px;
+}
+
+[data-color-scheme="dark"] {
+  --color-gray-400-rgb: 119, 124, 124;
+  --color-teal-300-rgb: 50, 184, 198;
+  --color-gray-300-rgb: 167, 169, 169;
+  --color-gray-200-rgb: 245, 245, 245;
+
+  --color-bg-1: rgba(29, 78, 216, 0.15);
+  --color-bg-2: rgba(180, 83, 9, 0.15);
+  --color-bg-3: rgba(21, 128, 61, 0.15);
+  --color-bg-4: rgba(185, 28, 28, 0.15);
+  --color-bg-5: rgba(107, 33, 168, 0.15);
+  --color-bg-6: rgba(194, 65, 12, 0.15);
+  --color-bg-7: rgba(190, 24, 93, 0.15);
+  --color-bg-8: rgba(8, 145, 178, 0.15);
+
+  --color-background: var(--color-charcoal-700);
+  --color-surface: var(--color-charcoal-800);
+  --color-text: var(--color-gray-200);
+  --color-text-secondary: rgba(var(--color-gray-300-rgb), 0.7);
+  --color-primary: var(--color-teal-300);
+  --color-primary-hover: var(--color-teal-400);
+  --color-primary-active: var(--color-teal-800);
+  --color-secondary: rgba(var(--color-gray-400-rgb), 0.15);
+  --color-secondary-hover: rgba(var(--color-gray-400-rgb), 0.25);
+  --color-secondary-active: rgba(var(--color-gray-400-rgb), 0.3);
+  --color-border: rgba(var(--color-gray-400-rgb), 0.3);
+  --color-error: var(--color-red-400);
+  --color-success: var(--color-teal-300);
+  --color-warning: var(--color-orange-400);
+  --color-info: var(--color-gray-300);
+  --color-focus-ring: rgba(var(--color-teal-300-rgb), 0.4);
+  --color-btn-primary-text: var(--color-slate-900);
+  --color-card-border: rgba(var(--color-gray-400-rgb), 0.2);
+  --color-card-border-inner: rgba(var(--color-gray-400-rgb), 0.15);
+  --shadow-inset-sm: inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+  --color-border-secondary: rgba(var(--color-gray-400-rgb), 0.2);
+  --color-select-caret: rgba(var(--color-gray-200-rgb), 0.8);
+
+  --color-success-rgb: var(--color-teal-300-rgb);
+  --color-error-rgb: var(--color-red-400-rgb);
+  --color-warning-rgb: var(--color-orange-400-rgb);
+  --color-info-rgb: var(--color-gray-300-rgb);
+}
+
+@font-face {
+  font-family: 'FKGroteskNeue';
+  src: url('https://r2cdn.perplexity.ai/fonts/FKGroteskNeue.woff2')
+    format('woff2');
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-family-base);
+  background-color: var(--color-background);
+  color: var(--color-text);
+  line-height: var(--line-height-normal);
+  transition: background-color var(--duration-normal) var(--ease-standard),
+              color var(--duration-normal) var(--ease-standard);
+}
+
+/* Theme Toggle Button */
+.theme-toggle-btn {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+  background: var(--color-secondary);
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  transition: all var(--duration-fast) var(--ease-standard);
+  z-index: 100;
+}
+
+.theme-toggle-btn:hover {
+  background: var(--color-secondary-hover);
+  transform: scale(1.05);
+}
+
+[data-color-scheme="dark"] .theme-toggle-btn .theme-icon::after {
+  content: '🌙';
+}
+
+[data-color-scheme="light"] .theme-toggle-btn .theme-icon::after {
+  content: '☀️';
+}
+
+.theme-icon::after {
+  content: '☀️';
+}
+
+@media (prefers-color-scheme: dark) {
+  .theme-icon::after {
+    content: '🌙';
+  }
+}
+
+/* Auth Page Styles */
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-16);
+}
+
+.auth-container {
+  width: 100%;
+  max-width: 420px;
+}
+
+.auth-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-32);
+  box-shadow: var(--shadow-lg);
+}
+
+.auth-header {
+  text-align: center;
+  margin-bottom: var(--space-32);
+}
+
+.auth-title {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+  margin-bottom: var(--space-8);
+}
+
+.auth-subtitle {
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+}
+
+.auth-tabs {
+  display: flex;
+  gap: var(--space-8);
+  margin-bottom: var(--space-24);
+  background: var(--color-secondary);
+  padding: var(--space-4);
+  border-radius: var(--radius-base);
+}
+
+.auth-tab {
+  flex: 1;
+  padding: var(--space-8) var(--space-16);
+  border: none;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-standard);
+}
+
+.auth-tab.active {
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-sm);
+}
+
+.auth-mode-toggle {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  border-radius: var(--radius-base);
+  background: var(--color-secondary);
+  padding: 4px;
+}
+
+.mode-btn {
+  flex: 1;
+  padding: 10px 16px;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  transition: all var(--duration-fast) var(--ease-standard);
+}
+
+.mode-btn.active {
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-sm);
+}
+
+.mode-btn:hover:not(.active) {
+  color: var(--color-text);
+}
+
+.form-group {
+  margin-bottom: var(--space-16);
+}
+
+.form-label {
+  display: block;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+  margin-bottom: var(--space-8);
+}
+
+.form-input {
+  width: 100%;
+  padding: var(--space-10) var(--space-12);
+  font-size: var(--font-size-base);
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-base);
+  color: var(--color-text);
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
+}
+
+.btn {
+  width: 100%;
+  padding: var(--space-12) var(--space-16);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  border: none;
+  border-radius: var(--radius-base);
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-standard);
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  color: var(--color-btn-primary-text);
+}
+
+.btn-primary:hover {
+  background: var(--color-primary-hover);
+}
+
+.btn-primary:active {
+  background: var(--color-primary-active);
+}
+
+.error-message {
+  color: var(--color-error);
+  font-size: var(--font-size-sm);
+  margin-top: var(--space-4);
+}
+
+.success-message {
+  color: var(--color-success);
+  font-size: var(--font-size-sm);
+  margin-top: var(--space-4);
+}
+
+.auth-toggle {
+  text-align: center;
+  margin-top: var(--space-16);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.auth-toggle a {
+  color: var(--color-primary);
+  text-decoration: none;
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.auth-toggle a:hover {
+  text-decoration: underline;
+}
+
+/* Main App Styles */
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-card-border);
+  padding: var(--space-16) var(--space-24);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.app-title {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.app-user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.user-name {
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+}
+
+.btn-secondary {
+  padding: var(--space-8) var(--space-16);
+  font-size: var(--font-size-sm);
+  background: var(--color-secondary);
+  color: var(--color-text);
+  border: none;
+  border-radius: var(--radius-base);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-standard);
+}
+
+.btn-secondary:hover {
+  background: var(--color-secondary-hover);
+}
+
+.app-content {
+  flex: 1;
+  padding: var(--space-24);
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.controls {
+  display: flex;
+  gap: var(--space-16);
+  margin-bottom: var(--space-24);
+  flex-wrap: wrap;
+}
+
+.search-box {
+  flex: 1;
+  min-width: 200px;
+  padding: var(--space-10) var(--space-12);
+  font-size: var(--font-size-base);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-base);
+  color: var(--color-text);
+}
+
+.filter-select {
+  padding: var(--space-10) var(--space-12);
+  font-size: var(--font-size-base);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-base);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.btn-add {
+  padding: var(--space-10) var(--space-20);
+  background: var(--color-primary);
+  color: var(--color-btn-primary-text);
+  border: none;
+  border-radius: var(--radius-base);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-standard);
+}
+
+.btn-add:hover {
+  background: var(--color-primary-hover);
+}
+
+.clips-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--space-16);
+}
+
+.clip-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-16);
+  position: relative;
+  transition: box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.clip-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.clip-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-12);
+}
+
+.clip-type {
+  padding: var(--space-4) var(--space-8);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  border-radius: var(--radius-sm);
+  text-transform: uppercase;
+}
+
+.clip-type.text {
+  background: var(--color-bg-1);
+  color: var(--color-primary);
+}
+
+.clip-type.url {
+  background: var(--color-bg-2);
+  color: var(--color-warning);
+}
+
+.clip-type.code {
+  background: var(--color-bg-3);
+  color: var(--color-success);
+}
+
+.clip-type.image {
+  background: var(--color-bg-4);
+  color: var(--color-error);
+}
+
+.clip-actions {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.icon-btn {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: all var(--duration-fast) var(--ease-standard);
+}
+
+.icon-btn:hover {
+  background: var(--color-secondary);
+  color: var(--color-text);
+}
+
+.icon-btn.active {
+  color: var(--color-warning);
+}
+
+.clip-content {
+  margin-bottom: var(--space-12);
+}
+
+.clip-text {
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+  word-break: break-word;
+}
+
+.clip-code {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-sm);
+  background: var(--color-secondary);
+  padding: var(--space-12);
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  white-space: pre-wrap;
+}
+
+.clip-image {
+  width: 100%;
+  border-radius: var(--radius-base);
+  margin-top: var(--space-8);
+}
+
+.clip-url {
+  color: var(--color-primary);
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.clip-url:hover {
+  text-decoration: underline;
+}
+
+.clip-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--color-card-border-inner);
+}
+
+.clip-category {
+  padding: var(--space-4) var(--space-8);
+  background: var(--color-secondary);
+  border-radius: var(--radius-sm);
+}
+
+/* Modal Styles */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-16);
+}
+
+.modal.active {
+  display: flex;
+}
+
+.modal-content {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: var(--space-24);
+  max-width: 500px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-24);
+}
+
+.modal-title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.modal-close {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: var(--color-secondary);
+  color: var(--color-text);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 20px;
+}
+
+.modal-close:hover {
+  background: var(--color-secondary-hover);
+}
+
+.clip-type-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-12);
+  margin-bottom: var(--space-16);
+}
+
+.type-btn {
+  padding: var(--space-16);
+  background: var(--color-secondary);
+  border: 2px solid transparent;
+  border-radius: var(--radius-base);
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-standard);
+  text-align: center;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+}
+
+.type-btn:hover {
+  background: var(--color-secondary-hover);
+}
+
+.type-btn.active {
+  border-color: var(--color-primary);
+  background: var(--color-bg-1);
+}
+
+.hidden {
+  display: none;
+}
+
+.empty-state {
+  text-align: center;
+  padding: var(--space-32);
+  color: var(--color-text-secondary);
+}
+
+.empty-state-icon {
+  font-size: 48px;
+  margin-bottom: var(--space-16);
+}
+
+.empty-state-text {
+  font-size: var(--font-size-lg);
+  margin-bottom: var(--space-8);
+}
+
+.notification {
+  position: fixed;
+  top: var(--space-24);
+  right: var(--space-24);
+  background: var(--color-surface);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-base);
+  padding: var(--space-16);
+  box-shadow: var(--shadow-lg);
+  z-index: 2000;
+  display: none;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 300px;
+}
+
+.notification.show {
+  display: flex;
+}
+
+.notification.success {
+  border-left: 4px solid var(--color-success);
+}
+
+.notification.error {
+  border-left: 4px solid var(--color-error);
+}
+
+.notification-content {
+  flex: 1;
+}
+
+.notification-title {
+  font-weight: var(--font-weight-medium);
+  margin-bottom: var(--space-4);
+}
+
+.notification-message {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.form-text {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+#shareExpirationInfo {
+  margin-top: 12px;
+  padding: 12px;
+  background: var(--color-bg-3);
+  border-radius: var(--radius-base);
+  font-size: var(--font-size-sm);
+}
+
+.clip-details-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 12px;
+  background: var(--color-secondary);
+  border-radius: var(--radius-base);
+}
+
+.clip-details-info > div {
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
+#shareCodeSection {
+  border-top: 1px solid var(--color-border);
+  padding-top: 16px;
+  margin-top: 16px;
+}
+
+@media (max-width: 768px) {
+  .clips-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .controls {
+    flex-direction: column;
+  }
+  
+  .clip-type-grid {
+    grid-template-columns: 1fr;
+  }
+}
+  </style>
+</head>
+<body>
+
+
+  <!-- Auth Page -->
+  <div id="authPage" class="auth-page">
+    <div class="auth-container">
+      <!-- Theme Toggle Button for Auth Page -->
+      <button id="manualThemeToggle" class="theme-toggle-btn" aria-label="Toggle theme">
+        <span class="theme-icon"></span>
+      </button>
+      <div class="auth-card">
+        <div class="auth-header">
+          <h1 class="auth-title">📋 Cloud Clipboard</h1>
+          <p class="auth-subtitle">Sync your clips across all devices</p>
+        </div>
+
+        <div class="auth-form-container">
+          <div class="auth-mode-toggle">
+            <button type="button" class="mode-btn active" data-mode="signin">Sign In</button>
+            <button type="button" class="mode-btn" data-mode="signup">Create Account</button>
+          </div>
+          
+          <form id="loginForm">
+            <!-- Name field (hidden by default, shown in signup mode) -->
+            <div class="form-group" id="nameField" style="display:none;">
+              <label for="loginName" class="form-label">Full Name</label>
+              <input type="text" id="loginName" class="form-input" placeholder="Enter your name">
+            </div>
+            
+            <!-- Email field -->
+            <div class="form-group">
+              <label for="loginEmail" class="form-label">Email</label>
+              <input type="email" id="loginEmail" class="form-input" placeholder="Enter your email" required>
+            </div>
+            
+            <!-- Password field -->
+            <div class="form-group">
+              <label for="loginPassword" class="form-label">Password</label>
+              <input type="password" id="loginPassword" class="form-input" placeholder="Enter your password" required>
+            </div>
+            
+            <!-- Confirm Password field (hidden by default, shown in signup mode) -->
+            <div class="form-group" id="confirmPasswordField" style="display:none;">
+              <label for="loginConfirmPassword" class="form-label">Confirm Password</label>
+              <input type="password" id="loginConfirmPassword" class="form-input" placeholder="Confirm your password">
+            </div>
+            
+            <button type="submit" class="btn btn-primary" id="authSubmitBtn">
+              Sign In
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="mainApp" class="app hidden">
+    <header class="app-header">
+      <h1 class="app-title">📋 Cloud Clipboard</h1>
+      <!-- Theme Toggle Button for Main App -->
+      <button id="manualThemeToggle" class="theme-toggle-btn" aria-label="Toggle theme">
+        <span class="theme-icon"></span>
+      </button>
+      <div class="app-user">
+        <button class="btn-secondary" id="accessSharedBtn" style="margin-right: 12px;">🔗 Access Shared Clip</button>
+        <span class="user-name" id="userName"></span>
+        <button class="btn-secondary" id="logoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <main class="app-content">
+      <div class="controls">
+        <input type="text" class="search-box" id="searchBox" placeholder="Search clips...">
+        <select class="filter-select" id="categoryFilter">
+          <option value="all">All Categories</option>
+          <option value="Personal">Personal</option>
+          <option value="Work">Work</option>
+          <option value="Development">Development</option>
+          <option value="Research">Research</option>
+          <option value="Links">Links</option>
+          <option value="Code">Code</option>
+          <option value="Notes">Notes</option>
+        </select>
+        <select class="filter-select" id="typeFilter">
+          <option value="all">All Types</option>
+          <option value="text">Text</option>
+          <option value="url">URL</option>
+          <option value="code">Code</option>
+          <option value="image">Image</option>
+        </select>
+        <button class="btn-add" id="addClipBtn">+ Add Clip</button>
+      </div>
+
+      <div id="clipsContainer" class="clips-grid"></div>
+
+      <div id="emptyState" class="empty-state hidden">
+        <div class="empty-state-icon">📋</div>
+        <div class="empty-state-text">No clips found</div>
+        <p>Create your first clip to get started!</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add/Edit Clip Modal -->
+  <div id="clipModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Add New Clip</h2>
+        <button class="modal-close" id="closeModal">×</button>
+      </div>
+
+      <div class="clip-type-grid">
+        <button type="button" class="type-btn" data-type="text">📝 Text</button>
+        <button type="button" class="type-btn" data-type="url">🔗 URL</button>
+        <button type="button" class="type-btn" data-type="code">💻 Code</button>
+        <button type="button" class="type-btn" data-type="image">🖼️ Image</button>
+      </div>
+
+      <form id="clipForm">
+        <input type="hidden" id="clipId">
+        <input type="hidden" id="clipType" value="text">
+
+        <div class="form-group" id="textGroup">
+          <label class="form-label">Content</label>
+          <textarea id="clipContent" class="form-input" rows="4" required></textarea>
+        </div>
+
+        <div class="form-group hidden" id="imageGroup">
+          <label class="form-label">Upload Image</label>
+          <input type="file" id="imageUpload" class="form-input" accept="image/*">
+          <img id="imagePreview" class="clip-image hidden" alt="Preview">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select id="clipCategory" class="form-input">
+            <option value="Personal">Personal</option>
+            <option value="Work">Work</option>
+            <option value="Development">Development</option>
+            <option value="Research">Research</option>
+            <option value="Links">Links</option>
+            <option value="Code">Code</option>
+            <option value="Notes">Notes</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Clip</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Share Modal -->
+  <div id="shareModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title">Share Clip</h2>
+        <button class="modal-close" id="closeShareModal">×</button>
+      </div>
+      <div class="form-group">
+        <label for="shareExpiration" class="form-label">Expiration Time</label>
+        <select id="shareExpiration" class="form-input">
+          <option value="15">15 Minutes</option>
+          <option value="60">1 Hour</option>
+          <option value="1440" selected>1 Day</option>
+          <option value="10080">1 Week</option>
+          <option value="43200">1 Month</option>
+          <option value="0">Never Expires</option>
+        </select>
+        <small class="form-text">Choose how long this clip will be accessible</small>
+      </div>
+      <button class="btn btn-primary" id="generateShareCode" style="margin-bottom: 16px;">Generate Share Code</button>
+      <div id="shareCodeSection" class="hidden">
+        <div class="form-group">
+          <label class="form-label">Share Code</label>
+          <input type="text" id="shareCodeDisplay" class="form-input" readonly style="font-size: 24px; font-weight: bold; text-align: center; letter-spacing: 4px;">
+        </div>
+        <div id="shareExpirationInfo"></div>
+        <button class="btn btn-primary" id="copyShareCode" style="margin-top: 12px;">Copy Share Code</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Access Shared Clip Modal -->
+  <div id="accessSharedModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title">Access Shared Clip</h2>
+        <button class="modal-close" id="closeAccessSharedModal">×</button>
+      </div>
+      <div class="form-group">
+        <label for="shareCodeInput" class="form-label">Enter Share Code</label>
+        <input type="text" id="shareCodeInput" class="form-input" placeholder="Enter 6-character code" maxlength="6" style="font-size: 18px; text-transform: uppercase; letter-spacing: 2px; text-align: center;">
+        <small class="form-text">Enter the share code provided to you</small>
+      </div>
+      <button class="btn btn-primary" id="accessClipBtn">Access Clip</button>
+    </div>
+  </div>
+
+  <!-- Clip Details Modal (for accessed clips) -->
+  <div id="clipDetailsModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title">Shared Clip</h2>
+        <button class="modal-close" id="closeClipDetailsModal">×</button>
+      </div>
+      <div class="clip-details-info">
+        <div><strong>Type:</strong> <span id="clipDetailsType"></span></div>
+        <div id="clipDetailsSharedBy"></div>
+        <div id="clipDetailsExpiration"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Content</label>
+        <div id="clipDetailsContentContainer" style="background: var(--color-secondary); padding: 16px; border-radius: var(--radius-base); max-height: 400px; overflow-y: auto;">
+          <pre id="clipDetailsContent" style="margin: 0; white-space: pre-wrap; word-break: break-word;"></pre>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="copyAccessedClipBtn">Copy to Clipboard</button>
+    </div>
+  </div>
+
+  <!-- Notification -->
+  <div id="notification" class="notification">
+    <div class="notification-content">
+      <div class="notification-title" id="notificationTitle">Success</div>
+      <div class="notification-message" id="notificationMessage">Action completed</div>
+    </div>
+  </div>
+
+  <script>
+    // Data Storage
+    const users = new Map();
+    const sharedClips = new Map();
+    let currentUser = null;
+    let authMode = 'signin'; // 'signin' or 'signup'
+    let currentShareClipId = null;
+
+    // Initialize with demo user
+    users.set('demo@example.com', {
+      id: 'user_demo_001',
+      name: 'Demo User',
+      email: 'demo@example.com',
+      password: 'demo123',
+      clips: [
+        {
+          id: '1',
+          type: 'text',
+          content: 'Welcome to Cloud Clipboard!',
+          timestamp: '2025-11-01T10:00:00.000Z',
+          category: 'Personal',
+          favorite: true
+        }
+      ],
+      createdAt: '2025-11-01T10:00:00.000Z'
+    });
+
+    // Theme Management
+    function initTheme() {
+      const savedTheme = getThemePreference();
+      if (savedTheme) {
+        document.documentElement.setAttribute('data-color-scheme', savedTheme);
+        updateThemeIcon(savedTheme);
+      } else {
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = prefersDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-color-scheme', theme);
+        updateThemeIcon(theme);
+      }
+    }
+
+    function getThemePreference() {
+      // Use a variable to store theme preference since we can't use localStorage
+      return window.themePreference || null;
+    }
+
+    function setThemePreference(theme) {
+      window.themePreference = theme;
+    }
+
+    function updateThemeIcon(theme) {
+      // Theme icon is now handled by CSS ::after pseudo-element
+    }
+
+    // Manual theme toggle
+    function toggleManualTheme() {
+      const root = document.documentElement;
+      const currentScheme = root.getAttribute('data-color-scheme');
+      
+      if (!currentScheme || currentScheme === 'light') {
+        root.setAttribute('data-color-scheme', 'dark');
+        setThemePreference('dark');
+      } else {
+        root.setAttribute('data-color-scheme', 'light');
+        setThemePreference('light');
+      }
+    }
+
+    // Setup event listeners for manual theme toggle
+    function setupThemeToggleListeners() {
+      const themeToggles = document.querySelectorAll('#manualThemeToggle');
+      themeToggles.forEach(toggle => {
+        toggle.addEventListener('click', () => {
+          toggleManualTheme();
+        });
+      });
+    }
+
+    // Notification System
+    function showNotification(title, message, type = 'success') {
+      const notification = document.getElementById('notification');
+      const notificationTitle = document.getElementById('notificationTitle');
+      const notificationMessage = document.getElementById('notificationMessage');
+      
+      notificationTitle.textContent = title;
+      notificationMessage.textContent = message;
+      notification.className = `notification show ${type}`;
+      
+      setTimeout(() => {
+        notification.classList.remove('show');
+      }, 3000);
+    }
+
+    // Auth System
+    // Auth mode toggle
+    function switchAuthMode(mode) {
+      authMode = mode;
+      
+      const nameField = document.getElementById('nameField');
+      const confirmPasswordField = document.getElementById('confirmPasswordField');
+      const submitBtn = document.getElementById('authSubmitBtn');
+      const modeBtns = document.querySelectorAll('.mode-btn');
+      
+      // Update button active states
+      modeBtns.forEach(btn => {
+        if (btn.getAttribute('data-mode') === mode) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+      
+      if (mode === 'signup') {
+        // Show signup fields
+        nameField.style.display = 'block';
+        confirmPasswordField.style.display = 'block';
+        submitBtn.textContent = 'Create Account';
+        document.getElementById('loginName').setAttribute('required', '');
+        document.getElementById('loginConfirmPassword').setAttribute('required', '');
+      } else {
+        // Hide signup fields
+        nameField.style.display = 'none';
+        confirmPasswordField.style.display = 'none';
+        submitBtn.textContent = 'Sign In';
+        document.getElementById('loginName').removeAttribute('required');
+        document.getElementById('loginConfirmPassword').removeAttribute('required');
+      }
+    }
+
+    const modeBtns = document.querySelectorAll('.mode-btn');
+    modeBtns.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const mode = e.target.getAttribute('data-mode');
+        switchAuthMode(mode);
+      });
+    });
+
+    // Handle Signup
+    function handleSignup(name, email, password, confirmPassword) {
+      // Validate inputs
+      if (!name || !email || !password || !confirmPassword) {
+        showNotification('Error', 'Please fill in all fields', 'error');
+        return false;
+      }
+      
+      if (password !== confirmPassword) {
+        showNotification('Error', 'Passwords do not match', 'error');
+        return false;
+      }
+      
+      if (password.length < 6) {
+        showNotification('Error', 'Password must be at least 6 characters', 'error');
+        return false;
+      }
+      
+      // Check if email already exists
+      for (let [userId, user] of users) {
+        if (user.email === email) {
+          showNotification('Error', 'Email already registered. Please sign in.', 'error');
+          return false;
+        }
+      }
+      
+      // Create new user
+      const newUser = {
+        id: 'user_' + Date.now(),
+        name: name,
+        email: email,
+        password: password,
+        clips: [],
+        createdAt: new Date().toISOString()
+      };
+      
+      users.set(email, newUser);
+      currentUser = newUser;
+      
+      // Clear form
+      document.getElementById('loginForm').reset();
+      
+      // Show success and navigate
+      showNotification('Success!', `Account created! Welcome, ${name}!`, 'success');
+      showMainApp();
+      return true;
+    }
+
+    // Handle Login
+    function handleLogin(email, password) {
+      // Check if we're in signup mode
+      if (authMode === 'signup') {
+        const name = document.getElementById('loginName').value.trim();
+        const confirmPassword = document.getElementById('loginConfirmPassword').value.trim();
+        return handleSignup(name, email, password, confirmPassword);
+      }
+      
+      // Original signin logic
+      if (!email || !password) {
+        showNotification('Error', 'Please enter both email and password', 'error');
+        return false;
+      }
+      
+      // Check if user exists
+      let userData = null;
+      for (let [userId, user] of users) {
+        if (user.email === email) {
+          // Verify password
+          if (user.password === password) {
+            userData = user;
+          } else {
+            showNotification('Error', 'Incorrect password', 'error');
+            return false;
+          }
+          break;
+        }
+      }
+      
+      if (!userData) {
+        showNotification('Error', 'Account not found. Please create an account.', 'error');
+        return false;
+      }
+      
+      currentUser = userData;
+      document.getElementById('loginForm').reset();
+      showNotification('Success!', `Welcome back, ${userData.name}!`, 'success');
+      showMainApp();
+      return true;
+    }
+
+    // Unified Login Form
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      handleLogin(email, password);
+    });
+
+    // Logout
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      currentUser = null;
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('authPage').classList.remove('hidden');
+      document.getElementById('loginForm').reset();
+      switchAuthMode('signin');
+      showNotification('Success!', 'You have been logged out', 'success');
+    });
+
+    function showMainApp() {
+      document.getElementById('authPage').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      document.getElementById('userName').textContent = currentUser.name;
+      renderClips();
+    }
+
+    // Clip Management
+    let editingClipId = null;
+
+    document.getElementById('addClipBtn').addEventListener('click', () => {
+      editingClipId = null;
+      document.getElementById('modalTitle').textContent = 'Add New Clip';
+      document.getElementById('clipForm').reset();
+      document.getElementById('clipId').value = '';
+      selectClipType('text');
+      document.getElementById('clipModal').classList.add('active');
+    });
+
+    document.getElementById('closeModal').addEventListener('click', () => {
+      document.getElementById('clipModal').classList.remove('active');
+    });
+
+    document.getElementById('closeShareModal').addEventListener('click', () => {
+      document.getElementById('shareModal').classList.remove('active');
+    });
+
+    // Clip Type Selection
+    document.querySelectorAll('.type-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const type = btn.dataset.type;
+        selectClipType(type);
+      });
+    });
+
+    function selectClipType(type) {
+      document.querySelectorAll('.type-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      document.querySelector(`[data-type="${type}"]`).classList.add('active');
+      document.getElementById('clipType').value = type;
+      
+      document.getElementById('textGroup').classList.add('hidden');
+      document.getElementById('imageGroup').classList.add('hidden');
+      
+      if (type === 'image') {
+        document.getElementById('imageGroup').classList.remove('hidden');
+        document.getElementById('clipContent').removeAttribute('required');
+      } else {
+        document.getElementById('textGroup').classList.remove('hidden');
+        document.getElementById('clipContent').setAttribute('required', 'required');
+      }
+    }
+
+    // Image Upload
+    document.getElementById('imageUpload').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const preview = document.getElementById('imagePreview');
+          preview.src = event.target.result;
+          preview.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // Save Clip
+    document.getElementById('clipForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const type = document.getElementById('clipType').value;
+      const category = document.getElementById('clipCategory').value;
+      let content = '';
+      
+      if (type === 'image') {
+        const preview = document.getElementById('imagePreview');
+        if (!preview.src || preview.src === window.location.href) {
+          showNotification('Error', 'Please upload an image', 'error');
+          return;
+        }
+        content = preview.src;
+      } else {
+        content = document.getElementById('clipContent').value.trim();
+        if (!content) {
+          showNotification('Error', 'Please enter content', 'error');
+          return;
+        }
+      }
+      
+      if (editingClipId) {
+        const clip = currentUser.clips.find(c => c.id === editingClipId);
+        if (clip) {
+          clip.type = type;
+          clip.content = content;
+          clip.category = category;
+        }
+        showNotification('Updated!', 'Clip updated successfully');
+      } else {
+        const newClip = {
+          id: Date.now().toString(),
+          type: type,
+          content: content,
+          category: category,
+          timestamp: new Date().toISOString(),
+          favorite: false
+        };
+        currentUser.clips.unshift(newClip);
+        showNotification('Success!', 'Clip added successfully');
+      }
+      
+      document.getElementById('clipModal').classList.remove('active');
+      renderClips();
+    });
+
+    // Render Clips
+    function renderClips() {
+      const container = document.getElementById('clipsContainer');
+      const emptyState = document.getElementById('emptyState');
+      const searchTerm = document.getElementById('searchBox').value.toLowerCase();
+      const categoryFilter = document.getElementById('categoryFilter').value;
+      const typeFilter = document.getElementById('typeFilter').value;
+      
+      let clips = currentUser.clips.filter(clip => {
+        const matchesSearch = clip.content.toLowerCase().includes(searchTerm);
+        const matchesCategory = categoryFilter === 'all' || clip.category === categoryFilter;
+        const matchesType = typeFilter === 'all' || clip.type === typeFilter;
+        return matchesSearch && matchesCategory && matchesType;
+      });
+      
+      if (clips.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      
+      emptyState.classList.add('hidden');
+      
+      container.innerHTML = clips.map(clip => `
+        <div class="clip-card">
+          <div class="clip-header">
+            <span class="clip-type ${clip.type}">${clip.type}</span>
+            <div class="clip-actions">
+              <button class="icon-btn ${clip.favorite ? 'active' : ''}" onclick="toggleFavorite('${clip.id}')" title="Favorite">⭐</button>
+              <button class="icon-btn" onclick="copyClip('${clip.id}')" title="Copy">📋</button>
+              <button class="icon-btn" onclick="shareClip('${clip.id}')" title="Share">🔗</button>
+              <button class="icon-btn" onclick="editClip('${clip.id}')" title="Edit">✏️</button>
+              <button class="icon-btn" onclick="deleteClip('${clip.id}')" title="Delete">🗑️</button>
+            </div>
+          </div>
+          <div class="clip-content">
+            ${renderClipContent(clip)}
+          </div>
+          <div class="clip-footer">
+            <span class="clip-category">${clip.category}</span>
+            <span>${formatDate(clip.timestamp)}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderClipContent(clip) {
+      switch (clip.type) {
+        case 'url':
+          return `<a href="${clip.content}" target="_blank" class="clip-url">${clip.content}</a>`;
+        case 'code':
+          return `<pre class="clip-code">${escapeHtml(clip.content)}</pre>`;
+        case 'image':
+          return `<img src="${clip.content}" class="clip-image" alt="Clip image">`;
+        default:
+          return `<p class="clip-text">${escapeHtml(clip.content)}</p>`;
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function formatDate(timestamp) {
+      const date = new Date(timestamp);
+      const now = new Date();
+      const diff = now - date;
+      const minutes = Math.floor(diff / 60000);
+      const hours = Math.floor(diff / 3600000);
+      const days = Math.floor(diff / 86400000);
+      
+      if (minutes < 1) return 'Just now';
+      if (minutes < 60) return `${minutes}m ago`;
+      if (hours < 24) return `${hours}h ago`;
+      if (days < 7) return `${days}d ago`;
+      return date.toLocaleDateString();
+    }
+
+    // Clip Actions
+    window.toggleFavorite = function(id) {
+      const clip = currentUser.clips.find(c => c.id === id);
+      if (clip) {
+        clip.favorite = !clip.favorite;
+        renderClips();
+      }
+    };
+
+    window.copyClip = function(id) {
+      const clip = currentUser.clips.find(c => c.id === id);
+      if (clip) {
+        const text = clip.type === 'image' ? clip.content : clip.content;
+        navigator.clipboard.writeText(text).then(() => {
+          showNotification('Copied!', 'Clip copied to clipboard');
+        }).catch(() => {
+          showNotification('Error', 'Failed to copy clip', 'error');
+        });
+      }
+    };
+
+    window.shareClip = function(id) {
+      const clip = currentUser.clips.find(c => c.id === id);
+      if (clip) {
+        currentShareClipId = id;
+        document.getElementById('shareCodeSection').classList.add('hidden');
+        document.getElementById('shareModal').classList.add('active');
+      }
+    };
+
+    // Generate unique 6-character share code
+    function generateShareCode() {
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      if (sharedClips.has(code)) {
+        return generateShareCode();
+      }
+      return code;
+    }
+
+    // Format expiration time for display
+    function formatExpirationTime(minutes) {
+      if (minutes < 60) {
+        return `${minutes} minute${minutes !== 1 ? 's' : ''}`;
+      } else if (minutes < 1440) {
+        const hours = Math.floor(minutes / 60);
+        return `${hours} hour${hours > 1 ? 's' : ''}`;
+      } else if (minutes < 10080) {
+        const days = Math.floor(minutes / 1440);
+        return `${days} day${days > 1 ? 's' : ''}`;
+      } else if (minutes < 43200) {
+        const weeks = Math.floor(minutes / 10080);
+        return `${weeks} week${weeks > 1 ? 's' : ''}`;
+      } else {
+        const months = Math.floor(minutes / 43200);
+        return `${months} month${months > 1 ? 's' : ''}`;
+      }
+    }
+
+    // Handle sharing a clip with expiration
+    function handleShareClip() {
+      if (!currentShareClipId) return;
+      
+      const clip = currentUser.clips.find(c => c.id === currentShareClipId);
+      if (!clip) {
+        showNotification('Error', 'Clip not found', 'error');
+        return;
+      }
+      
+      const expirationSelect = document.getElementById('shareExpiration');
+      const expirationMinutes = parseInt(expirationSelect.value);
+      
+      let expiresAt = null;
+      if (expirationMinutes > 0) {
+        expiresAt = new Date(Date.now() + expirationMinutes * 60 * 1000).toISOString();
+      }
+      
+      const shareCode = generateShareCode();
+      
+      const sharedClip = {
+        shareCode: shareCode,
+        content: clip.content,
+        type: clip.type,
+        category: clip.category,
+        sharedBy: currentUser.name,
+        sharedByEmail: currentUser.email,
+        sharedAt: new Date().toISOString(),
+        expiresAt: expiresAt,
+        accessCount: 0,
+        isActive: true,
+        originalClipId: currentShareClipId,
+        id: 'shared_' + Date.now()
+      };
+      
+      sharedClips.set(shareCode, sharedClip);
+      
+      clip.shared = true;
+      clip.shareCode = shareCode;
+      
+      displayShareSuccess(shareCode, expiresAt, expirationMinutes);
+    }
+
+    // Display share success
+    function displayShareSuccess(shareCode, expiresAt, expirationMinutes) {
+      const shareCodeDisplay = document.getElementById('shareCodeDisplay');
+      const shareExpirationInfo = document.getElementById('shareExpirationInfo');
+      const shareCodeSection = document.getElementById('shareCodeSection');
+      
+      shareCodeDisplay.value = shareCode;
+      shareCodeSection.classList.remove('hidden');
+      
+      if (expiresAt) {
+        const expirationText = formatExpirationTime(expirationMinutes);
+        shareExpirationInfo.innerHTML = `<strong>Expires in:</strong> ${expirationText}`;
+      } else {
+        shareExpirationInfo.innerHTML = '<strong>Expires:</strong> Never';
+      }
+      
+      showNotification('Success!', 'Share code generated successfully', 'success');
+    }
+
+    // Check if clip has expired
+    function isClipExpired(clip) {
+      if (!clip.expiresAt) return false;
+      return new Date(clip.expiresAt) < new Date();
+    }
+
+    // Handle accessing a shared clip
+    function handleAccessShared() {
+      const shareCodeInput = document.getElementById('shareCodeInput');
+      const shareCode = shareCodeInput.value.trim().toUpperCase();
+      
+      if (!shareCode) {
+        showNotification('Error', 'Please enter a share code', 'error');
+        return;
+      }
+      
+      const sharedClip = sharedClips.get(shareCode);
+      
+      if (!sharedClip) {
+        showNotification('Error', 'Invalid share code', 'error');
+        return;
+      }
+      
+      if (isClipExpired(sharedClip)) {
+        showNotification('Error', 'This clip has expired', 'error');
+        return;
+      }
+      
+      sharedClip.accessCount++;
+      
+      displayAccessedClip(sharedClip);
+      
+      document.getElementById('accessSharedModal').classList.remove('active');
+      
+      showNotification('Success!', 'Clip accessed successfully!', 'success');
+    }
+
+    // Display accessed clip
+    function displayAccessedClip(clip) {
+      const contentDisplay = document.getElementById('clipDetailsContent');
+      const typeDisplay = document.getElementById('clipDetailsType');
+      const sharedByDisplay = document.getElementById('clipDetailsSharedBy');
+      const expirationDisplay = document.getElementById('clipDetailsExpiration');
+      const contentContainer = document.getElementById('clipDetailsContentContainer');
+      
+      typeDisplay.textContent = clip.type.toUpperCase();
+      sharedByDisplay.innerHTML = `<strong>Shared by:</strong> ${clip.sharedBy}`;
+      
+      if (clip.type === 'image') {
+        contentContainer.innerHTML = `<img src="${clip.content}" style="max-width: 100%; border-radius: var(--radius-base);" alt="Shared image">`;
+      } else {
+        contentDisplay.textContent = clip.content;
+      }
+      
+      if (clip.expiresAt) {
+        const timeRemaining = new Date(clip.expiresAt) - new Date();
+        const hoursRemaining = Math.floor(timeRemaining / (1000 * 60 * 60));
+        const minutesRemaining = Math.floor((timeRemaining % (1000 * 60 * 60)) / (1000 * 60));
+        expirationDisplay.innerHTML = `<strong>Expires in:</strong> ${hoursRemaining}h ${minutesRemaining}m`;
+      } else {
+        expirationDisplay.innerHTML = '<strong>Expires:</strong> Never';
+      }
+      
+      document.getElementById('clipDetailsModal').classList.add('active');
+    }
+
+    // Generate Share Code button
+    document.getElementById('generateShareCode').addEventListener('click', () => {
+      handleShareClip();
+    });
+
+    // Copy Share Code button
+    document.getElementById('copyShareCode').addEventListener('click', () => {
+      const shareCodeDisplay = document.getElementById('shareCodeDisplay');
+      shareCodeDisplay.select();
+      navigator.clipboard.writeText(shareCodeDisplay.value).then(() => {
+        showNotification('Copied!', 'Share code copied to clipboard', 'success');
+      }).catch(() => {
+        showNotification('Error', 'Failed to copy share code', 'error');
+      });
+    });
+
+    // Access Shared Clip button
+    document.getElementById('accessSharedBtn').addEventListener('click', () => {
+      document.getElementById('shareCodeInput').value = '';
+      document.getElementById('accessSharedModal').classList.add('active');
+    });
+
+    // Access Clip button
+    document.getElementById('accessClipBtn').addEventListener('click', () => {
+      handleAccessShared();
+    });
+
+    // Copy Accessed Clip button
+    document.getElementById('copyAccessedClipBtn').addEventListener('click', () => {
+      const sharedClip = Array.from(sharedClips.values()).find(c => 
+        document.getElementById('clipDetailsContent').textContent === c.content ||
+        document.getElementById('clipDetailsContentContainer').querySelector('img')?.src === c.content
+      );
+      
+      if (sharedClip) {
+        navigator.clipboard.writeText(sharedClip.content).then(() => {
+          showNotification('Copied!', 'Clip copied to clipboard', 'success');
+        }).catch(() => {
+          showNotification('Error', 'Failed to copy', 'error');
+        });
+      }
+    });
+
+    // Close Access Shared Modal
+    document.getElementById('closeAccessSharedModal').addEventListener('click', () => {
+      document.getElementById('accessSharedModal').classList.remove('active');
+    });
+
+    // Close Clip Details Modal
+    document.getElementById('closeClipDetailsModal').addEventListener('click', () => {
+      document.getElementById('clipDetailsModal').classList.remove('active');
+    });
+
+    window.editClip = function(id) {
+      const clip = currentUser.clips.find(c => c.id === id);
+      if (clip) {
+        editingClipId = id;
+        document.getElementById('modalTitle').textContent = 'Edit Clip';
+        document.getElementById('clipId').value = id;
+        selectClipType(clip.type);
+        
+        if (clip.type === 'image') {
+          document.getElementById('imagePreview').src = clip.content;
+          document.getElementById('imagePreview').classList.remove('hidden');
+        } else {
+          document.getElementById('clipContent').value = clip.content;
+        }
+        
+        document.getElementById('clipCategory').value = clip.category;
+        document.getElementById('clipModal').classList.add('active');
+      }
+    };
+
+    window.deleteClip = function(id) {
+      if (confirm('Are you sure you want to delete this clip?')) {
+        currentUser.clips = currentUser.clips.filter(c => c.id !== id);
+        renderClips();
+        showNotification('Deleted!', 'Clip deleted successfully');
+      }
+    };
+
+    // Search and Filter
+    document.getElementById('searchBox').addEventListener('input', renderClips);
+    document.getElementById('categoryFilter').addEventListener('change', renderClips);
+    document.getElementById('typeFilter').addEventListener('change', renderClips);
+
+    // Close modals on outside click
+    document.getElementById('clipModal').addEventListener('click', (e) => {
+      if (e.target.id === 'clipModal') {
+        document.getElementById('clipModal').classList.remove('active');
+      }
+    });
+
+    document.getElementById('shareModal').addEventListener('click', (e) => {
+      if (e.target.id === 'shareModal') {
+        document.getElementById('shareModal').classList.remove('active');
+      }
+    });
+
+    document.getElementById('accessSharedModal').addEventListener('click', (e) => {
+      if (e.target.id === 'accessSharedModal') {
+        document.getElementById('accessSharedModal').classList.remove('active');
+      }
+    });
+
+    document.getElementById('clipDetailsModal').addEventListener('click', (e) => {
+      if (e.target.id === 'clipDetailsModal') {
+        document.getElementById('clipDetailsModal').classList.remove('active');
+      }
+    });
+
+    // Initialize
+    initTheme();
+    setupThemeToggleListeners();
+  </script>
+</body>
+</html>

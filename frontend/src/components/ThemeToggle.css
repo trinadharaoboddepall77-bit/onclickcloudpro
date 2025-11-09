@@ -1,0 +1,40 @@
+.theme-toggle-btn {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+  background: var(--color-secondary);
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  transition: all var(--duration-fast) var(--ease-standard);
+  z-index: 100;
+}
+
+.theme-toggle-btn:hover {
+  background: var(--color-secondary-hover);
+  transform: scale(1.05);
+}
+
+[data-color-scheme="dark"] .theme-toggle-btn .theme-icon::after {
+  content: '🌙';
+}
+
+[data-color-scheme="light"] .theme-toggle-btn .theme-icon::after {
+  content: '☀️';
+}
+
+.theme-icon::after {
+  content: '☀️';
+}
+
+@media (prefers-color-scheme: dark) {
+  .theme-icon::after {
+    content: '🌙';
+  }
+}
